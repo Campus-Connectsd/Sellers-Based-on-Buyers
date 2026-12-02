@@ -462,7 +462,7 @@
 .search-stores { margin: 8px 0 18px; }
 .seller-stores { margin-top: 20px; }
 
-.page-top-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 24px; }
+.page-top-row { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 18px; margin-bottom: 24px; }
 .back-button { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 13px; font-weight: 800; }
 .back-button:hover { color: var(--ink); }
 .order-success { display: grid; place-items: center; max-width: 700px; margin: 20px auto 0; padding: 52px 30px; border: 1px solid var(--line); border-radius: 28px; background: #fff; text-align: center; }
@@ -596,17 +596,31 @@
 .sell-hero-ghost { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.24); color: #fff; }
 .sell-hero-ghost:hover { background: rgba(255,255,255,.22); border-color: rgba(255,255,255,.4); }
 
+@media (max-width: 1180px) and (min-width: 901px) {
+  .hero { grid-template-columns: minmax(0, 1.2fr) minmax(240px, 320px); gap: 18px; padding: 32px; }
+  .hero-art { min-height: 260px; }
+  .hero-art::before { width: 170px; height: 170px; }
+  .hero-art::after { width: 120px; height: 120px; }
+  .art-card-main { top: 28px; left: 4%; width: 176px; height: 200px; }
+  .art-card-small { width: 142px; height: 112px; right: 0; bottom: 8px; }
+  .art-portrait { height: 96px; font-size: 40px; }
+  .art-card .mini-price { font-size: 24px; }
+  .floating-pill { max-width: 148px; padding: 8px 10px; font-size: 11px; }
+}
 @media (max-width: 1120px) {
   .listing-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .listing-grid-recommended { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; padding: 32px; }
+  .tickets-layout { grid-template-columns: 1fr; }
+  .ticket-chat { position: static; height: min(70vh, 640px); max-height: none; }
   .hero-art { min-height: 300px; }
   .listing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .listing-grid-recommended { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .listing-scroll-row .listing-card, .listing-scroll-row .store-card, .listing-scroll-row .board-card, .listing-scroll-row .school-service-card { flex-basis: min(280px, 44vw); }
-  .detail-layout, .checkout-layout, .board-role { grid-template-columns: 1fr; gap: 25px; }
+  .detail-layout, .checkout-layout, .board-role { grid-template-columns: minmax(0, 1fr); gap: 25px; }
+  .detail-gallery, .detail-visual, .detail-copy, .checkout-panel, .summary-card { min-width: 0; max-width: 100%; }
   .detail-gallery, .summary-card { position: static; }
   .detail-visual { min-height: 350px; }
   .profile-top { grid-template-columns: 1fr; }
@@ -623,7 +637,14 @@
   .hero-search { flex-wrap: wrap; }
   .hero-search input { flex-basis: calc(100% - 35px); }
   .hero-search .primary-button { width: 100%; }
-  .hero-art { min-height: 260px; transform: scale(.86); transform-origin: top center; margin-bottom: -30px; }
+  .hero-art { min-height: 210px; transform: none; margin-bottom: 0; }
+  .hero-art::before { width: 42%; height: auto; aspect-ratio: 1; }
+  .hero-art::after { width: 30%; height: auto; aspect-ratio: 1; }
+  .art-card-main { top: 18px; left: 6%; width: min(190px, 58%); height: 168px; }
+  .art-card-small { right: 2%; bottom: 6px; width: min(148px, 48%); height: 96px; }
+  .art-portrait { height: 78px; font-size: 36px; }
+  .art-card .mini-price { font-size: 22px; }
+  .floating-pill { left: 4px; top: 6px; max-width: 70%; padding: 7px 10px; font-size: 10px; }
   .section { margin-top: 42px; }
   .section-header { align-items: flex-start; flex-direction: column; gap: 8px; }
   .split-banner, .sell-options, .activity-grid { grid-template-columns: 1fr; }

@@ -67,21 +67,8 @@ function openStoreEditor(id) {
   const store = getStore(id || myStore()?.id);
   if (!store) return;
   closeModal();
-  state.seller.editStoreId = store.id;
-  state.seller.draft = {
-    name: store.name,
-    handle: store.handle,
-    tagline: store.tagline,
-    emoji: store.emoji,
-    accent: store.accent,
-    announcement: store.announcement || "",
-    about: store.about || "",
-    cancellation: store.policies?.cancellation || "",
-    pickup: store.policies?.pickup || "",
-    hours: store.policies?.hours || "",
-    collections: store.collections.map((collection) => ({ name: collection.name, listingIds: [...collection.listingIds] }))
-  };
-  setView("seller-store-edit");
+  fillStoreDraft(store);
+  setView("seller-stores");
 }
 
 function openSellerOrder(id) {
@@ -95,7 +82,7 @@ function refreshSellerPreview() {
     const node = document.querySelector("#seller-listing-preview");
     if (node) node.innerHTML = listingCard(draftListing());
   }
-  if (state.view === "seller-store-edit") {
+  if (state.view === "seller-stores") {
     const node = document.querySelector("#seller-store-preview");
     if (node) node.innerHTML = storeCard(draftStore());
   }
@@ -288,6 +275,10 @@ Object.assign(ACTIONS, {
   },
 
   "seller-set-orders-tab": sellerUpdate((target) => ({ ordersTab: target.dataset.tab })),
+  "seller-clear-order-search": () => {
+    state.ordersQuery = "";
+    render();
+  },
   "seller-set-orders-layout": (target) => {
     state.seller.ordersLayout = target.dataset.layout;
     if (state.view === "seller-orders") render();
@@ -404,6 +395,10 @@ Object.assign(ACTIONS, {
   },
 
   "seller-edit-store": (target) => openStoreEditor(target.dataset.id || myStore()?.id),
+  "seller-reset-store": () => {
+    state.seller.draft = null;
+    render();
+  },
   "seller-share-store": (target) => shareLink(`store/${target.dataset.id || myStore()?.id}`),
   "seller-post-announcement": () => openAnnouncementModal(),
 
@@ -588,7 +583,6 @@ Object.assign(FORMS, {
     state.seller.draft = null;
     state.seller.editStoreId = null;
     await refresh("stores");
-    setView("seller-stores");
     showToast("Store saved.");
   },
 

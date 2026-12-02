@@ -136,6 +136,7 @@ const state = {
 
   /* Seller Hub. */
   listingsQuery: "",
+  ordersQuery: "",
   seller: {
     ordersTab: "requested",
     ordersLayout: "list",
