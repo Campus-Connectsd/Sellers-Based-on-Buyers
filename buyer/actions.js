@@ -116,11 +116,12 @@ Object.assign(ACTIONS, {
 
   "toggle-job-form": update(() => ({ jobFormOpen: !state.jobFormOpen })),
   "toggle-housing-form": update(() => ({ housingFormOpen: !state.housingFormOpen })),
-  "open-job": (target) => setView("jobs", { selectedJobId: target.dataset.id, jobFormOpen: false }),
+  "open-job": (target) => setView("jobs", { selectedJobId: target.dataset.id, selectedCampusJobId: null, jobFormOpen: false }),
+  "open-campus-job": (target) => setView("jobs", { selectedCampusJobId: target.dataset.id, selectedJobId: null, jobFormOpen: false }),
   "open-housing": (target) => setView("housing", { selectedHousingId: target.dataset.id, selectedAgentId: null, selectedApartmentId: null, housingFormOpen: false }),
   "open-agent": (target) => setView("housing", { selectedAgentId: target.dataset.id, selectedHousingId: null, selectedApartmentId: null, housingFormOpen: false }),
   "open-apartment": (target) => setView("housing", { selectedApartmentId: target.dataset.id, selectedHousingId: null, selectedAgentId: null, housingFormOpen: false }),
-  "close-board-item": update(() => ({ selectedJobId: null, selectedHousingId: null, selectedAgentId: null, selectedApartmentId: null })),
+  "close-board-item": update(() => ({ selectedJobId: null, selectedCampusJobId: null, selectedHousingId: null, selectedAgentId: null, selectedApartmentId: null })),
 
   /* Tickets */
 
@@ -185,9 +186,9 @@ Object.assign(ACTIONS, {
 
 Object.assign(FORMS, {
   "global-search": ({ query }) => setView("search", { query, category: "All" }),
-  filters: ({ category, trust }) => {
+  filters: ({ category }) => {
     closeModal();
-    Object.assign(state, { category, trust });
+    Object.assign(state, { category });
     render();
   },
 
@@ -261,7 +262,8 @@ const DEEP_LINKS = {
   listing: (id) => openListing(id),
   store: (id) => openStore(id),
   seller: (id) => setView("seller", { selectedSellerId: id }),
-  job: (id) => setView("jobs", { selectedJobId: id }),
+  job: (id) => setView("jobs", { selectedJobId: id, selectedCampusJobId: null }),
+  "campus-job": (id) => setView("jobs", { selectedCampusJobId: id, selectedJobId: null }),
   housing: (id) => setView("housing", { selectedHousingId: id }),
   agent: (id) => setView("housing", { selectedAgentId: id }),
   apartment: (id) => setView("housing", { selectedApartmentId: id }),

@@ -314,6 +314,8 @@ const api = (() => {
 
     /* Boards */
 
+    getCampusJobs: () => db.campusJobs,
+
     getJobs: () => db.jobs,
     getHousing: () => db.housing,
     getChores: () => db.chores,

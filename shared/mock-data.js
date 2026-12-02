@@ -742,6 +742,91 @@ function createMockDb() {
     }
   };
 
+  const campusJobs = [
+    {
+      id: "aztec-shops-107655468053",
+      title: "Snapdragon Stadium Barback",
+      kicker: "On-site",
+      meta: "Aztec Shops",
+      price: "$18.81/hr",
+      accent: "coral",
+      emoji: "🍸",
+      summary: "Stock inventory, deliver beverages, cut garnishes, and support bar service at Snapdragon Stadium.",
+      website: "https://cta.cadienttalent.com/index.jsp?POSTING_ID=107655468053&locale=en_US&SEQ=jobDetails&applicationName=AztecShopsLtdKTMDReqExt",
+      websiteLabel: "Apply on Aztec Shops",
+      facts: [["Employer", "Aztec Shops"], ["Department", "Snapdragon Stadium Premium"], ["Where", "2101 Stadium Way, San Diego, CA"], ["Schedule", "Seasonal part time"], ["Pay", "$18.81/hr"]],
+      logo: "photos/employers/aztec-shops.png"
+    },
+    {
+      id: "aztec-shops-107517363828",
+      title: "Snapdragon Stadium Lead Dishwasher",
+      kicker: "On-site",
+      meta: "Aztec Shops",
+      price: "$20.71/hr",
+      accent: "coral",
+      emoji: "🍽️",
+      summary: "Supervise dishwashers and keep back-of-house dishwashing running during stadium events.",
+      website: "https://cta.cadienttalent.com/index.jsp?POSTING_ID=107517363828&locale=en_US&SEQ=jobDetails&applicationName=AztecShopsLtdKTMDReqExt",
+      websiteLabel: "Apply on Aztec Shops",
+      facts: [["Employer", "Aztec Shops"], ["Department", "Snapdragon Stadium Culinary"], ["Where", "2101 Stadium Way, San Diego, CA"], ["Schedule", "Seasonal part time"], ["Pay", "$20.71/hr"]],
+      logo: "photos/employers/aztec-shops.png"
+    },
+    {
+      id: "love-library-admin-office",
+      title: "Administrative Office",
+      kicker: "On-site",
+      meta: "Love Library",
+      accent: "coral",
+      emoji: "📚",
+      summary: "Supporting Library Administration with clerical and office work.",
+      website: "https://library.sdsu.edu/",
+      websiteLabel: "Visit Love Library",
+      facts: [["Employer", "Love Library"], ["Where", "Love Library"], ["Schedule", "Part time"]]
+    },
+    {
+      id: "aztec-shops-107701449025",
+      title: "Snapdragon Stadium Concessions Supervisor",
+      kicker: "On-site",
+      meta: "Aztec Shops",
+      price: "$24.00/hr",
+      accent: "butter",
+      emoji: "🍿",
+      summary: "Help manage multiple concession stands before and during Snapdragon Stadium events.",
+      website: "https://cta.cadienttalent.com/index.jsp?POSTING_ID=107701449025&locale=en_US&SEQ=jobDetails&applicationName=AztecShopsLtdKTMDReqExt",
+      websiteLabel: "Apply on Aztec Shops",
+      facts: [["Employer", "Aztec Shops"], ["Department", "Snapdragon Stadium Concessions"], ["Where", "2101 Stadium Way, San Diego, CA"], ["Schedule", "Seasonal part time"], ["Pay", "$24.00/hr"]],
+      logo: "photos/employers/aztec-shops.png"
+    },
+    {
+      id: "aztec-shops-107668981140",
+      title: "Bookstore Sales Associate",
+      kicker: "On-site",
+      meta: "Aztec Shops",
+      price: "$17.25/hr",
+      accent: "sky",
+      emoji: "🛍️",
+      summary: "Help SDSU students and visitors find textbooks, Aztec gear, and supplies at the SDSU Bookstore.",
+      website: "https://cta.cadienttalent.com/index.jsp?locale=en_US&applicationName=AztecShopsLtdKTMDReqExt",
+      websiteLabel: "Apply on Aztec Shops",
+      facts: [["Employer", "Aztec Shops"], ["Department", "SDSU Bookstore"], ["Where", "5500 Campanile Dr, San Diego, CA"], ["Schedule", "Part time"], ["Pay", "$17.25/hr"]],
+      logo: "photos/employers/aztec-shops.png"
+    },
+    {
+      id: "aztec-shops-107699100214",
+      title: "Campus Dining Barista",
+      kicker: "On-site",
+      meta: "Aztec Shops",
+      price: "$17.50/hr",
+      accent: "mint",
+      emoji: "☕",
+      summary: "Prepare espresso drinks, tea, and pastries for students between classes with flexible campus shifts.",
+      website: "https://cta.cadienttalent.com/index.jsp?locale=en_US&applicationName=AztecShopsLtdKTMDReqExt",
+      websiteLabel: "Apply on Aztec Shops",
+      facts: [["Employer", "Aztec Shops"], ["Department", "SDSU Dining"], ["Where", "Aztec Student Union"], ["Schedule", "Part time"], ["Pay", "$17.50/hr"]],
+      logo: "photos/employers/aztec-shops.png"
+    }
+  ];
+
   return {
     categories,
     schoolServices,
@@ -750,6 +835,7 @@ function createMockDb() {
     listings: [...services, ...products, ...tickets, ...drafts],
     sellers,
     stores,
+    campusJobs,
     jobs,
     housing,
     chores: openChores,

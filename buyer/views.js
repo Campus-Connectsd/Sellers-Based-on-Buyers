@@ -139,6 +139,56 @@ function categoryChips(kind = "all") {
 
 /* ---------- Home ---------- */
 
+const CAMPUS_SCHEDULE_ROWS = [
+  { when: "Now · 4:00 PM", title: "Slow Hours live", meta: "Student Union · free", dot: "cobalt", live: true, listingTitle: "Slow Hours live" },
+  { when: "5:00 PM", title: "Open studio night", meta: "Art Building · $10", dot: "coral", listingTitle: "Open studio night" },
+  { when: "6:00 PM", title: "Comedy night", meta: "Montezuma Hall · $5", dot: "lilac", listingTitle: "Comedy night" },
+  { when: "7:00 PM", title: "SDSU Safe Ride", meta: "Free campus rides", dot: "mint", schoolServiceTitle: "SDSU Safe Ride" }
+];
+
+function campusScheduleStamp(date = new Date()) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Los_Angeles",
+      day: "numeric",
+      weekday: "long",
+      month: "long"
+    }).formatToParts(date).map((part) => [part.type, part.value])
+  );
+  return { day: parts.day || String(date.getDate()), weekday: parts.weekday || "Today", month: parts.month || "" };
+}
+
+function campusScheduleHero() {
+  const { day, weekday, month } = campusScheduleStamp();
+  const rows = CAMPUS_SCHEDULE_ROWS.map((row) => {
+    const listing = row.listingTitle && allListings().find((entry) => entry.kind === "ticket" && entry.title === row.listingTitle);
+    const service = row.schoolServiceTitle && data.schoolServices.find((entry) => entry.title === row.schoolServiceTitle);
+    const attrs = listing
+      ? `data-action="open-listing" data-id="${escapeHtml(listing.id)}"`
+      : service
+        ? `data-action="open-school-service" data-id="${escapeHtml(service.id)}"`
+        : `data-view="tickets"`;
+    return `<button type="button" class="campus-schedule-row${row.live ? " is-live" : ""}" ${attrs}>
+      <span class="campus-schedule-when"><span class="campus-schedule-dot ${row.dot}" aria-hidden="true"></span>${escapeHtml(row.when)}</span>
+      <span class="campus-schedule-title">${escapeHtml(row.title)}</span>
+      <span class="campus-schedule-meta">${escapeHtml(row.meta)}</span>
+    </button>`;
+  }).join("");
+  return `<section class="hero campus-schedule-hero">
+    <div class="campus-schedule-head">
+      <div class="campus-schedule-date">
+        <span class="campus-schedule-day">${escapeHtml(day)}</span>
+        <div class="campus-schedule-stamp">
+          <span class="campus-schedule-weekday"><span class="campus-schedule-weekday-name">${escapeHtml(weekday)},</span> <span class="campus-schedule-month">${escapeHtml(month)}</span></span>
+          <span class="campus-schedule-zone">San Diego State University</span>
+        </div>
+      </div>
+      <h1>What’s happening on campus today</h1>
+    </div>
+    <div class="campus-schedule-list">${rows}</div>
+  </section>`;
+}
+
 function homeView() {
   const shelf = allListings().filter((listing) => !isChoreListing(listing) && !listing.storeOnly);
   const popular = shelf.filter((listing) => listing.kind !== "ticket").sort((a, b) => b.reviews + b.completed - (a.reviews + a.completed)).slice(0, 8);
@@ -147,29 +197,15 @@ function homeView() {
   const featuredStores = [...data.stores].sort((a, b) => b.followers - a.followers).slice(0, 8);
   const shown = new Set([...popular, ...bookAgain]);
   const recommended = [...shelf.filter((listing) => !shown.has(listing)), ...shelf.filter((listing) => shown.has(listing))].slice(0, 9);
-  return `<section class="hero">
-    <div class="hero-copy">
-      <div class="eyebrow">The student marketplace</div>
-      <h1>Someone on campus does that.</h1>
-      <form class="hero-search" data-form="global-search">
-        ${icon("search")}<input name="query" type="search" placeholder="What do you need?" aria-label="Search the marketplace" />
-        <button class="primary-button" type="submit">Find it ${icon("arrow")}</button>
-      </form>
-    </div>
-    <div class="hero-art" aria-label="A visual collage of student services and products">
-      <span class="floating-pill">Real students · Real reviews</span>
-      <div class="art-card art-card-main"><div class="mini-title">Grad portraits with Maya</div><div class="art-portrait">📸</div><div><span class="mini-price">$65</span><br /><span class="small muted">45 min · Student verified</span></div></div>
-      <div class="art-card art-card-small"><div class="mini-title">Handmade ceramic mug</div><div class="mini-price">$18</div><div class="small">Local pickup</div></div>
-    </div>
-  </section>
+  return `${campusScheduleHero()}
 
   <section class="section split-banner">
-    <div class="mode-card book"><div class="eyebrow">Book</div><h3>Make time for the thing.</h3><button class="primary-button" data-view="book">Explore services ${icon("arrow")}</button></div>
-    <div class="mode-card shop"><div class="eyebrow">Shop</div><h3>Made on campus.</h3><button class="secondary-button" data-view="shop">Browse products ${icon("arrow")}</button></div>
+    <div class="mode-card book"><div class="eyebrow">Services</div><h3>Make time for the thing.</h3><p>Browse services provided by other students at SDSU.</p><button class="primary-button" data-view="book">Explore services ${icon("arrow")}</button></div>
+    <div class="mode-card shop"><div class="eyebrow">Products</div><h3>Made on campus.</h3><p>Browse products made by other students at SDSU.</p><button class="secondary-button" data-view="shop">Browse products ${icon("arrow")}</button></div>
   </section>
 
   ${listingScrollSection("Popular on campus", popular, { view: "search", label: "See all" })}
-  ${storeScrollSection("Campus stores", featuredStores, { view: "stores", label: "All stores" }, choreBoardCard())}
+  ${storeScrollSection("Campus stores", featuredStores, { view: "stores", label: "All stores" })}
   ${listingScrollSection("Book again", bookAgain, { view: "you", label: "View bookings" })}
 
   <section class="section section-home-shelf"><div class="section-header section-header-shelf"><h2>Recommended</h2><button class="text-button" data-view="search">Browse more ${icon("arrow")}</button></div><div class="listing-grid listing-grid-recommended">${recommended.map(listingCard).join("")}</div></section>
@@ -200,7 +236,7 @@ function schoolServiceCard(service) {
 function schoolServiceDetailView(service) {
   if (!service) return browseView("service");
   const backView = state.schoolServiceReturn === "search" || state.schoolServiceReturn === "home" ? state.schoolServiceReturn : "book";
-  const backLabel = backView === "search" ? "results" : backView === "home" ? "Home" : "Book";
+  const backLabel = backView === "search" ? "results" : backView === "home" ? "Home" : "Services";
   const others = data.schoolServices.filter((entry) => entry.id !== service.id);
   const more = others.length
     ? `<section class="section section-home-shelf"><div class="section-header section-header-shelf"><h2>More school services</h2></div><div class="home-scroll-row listing-scroll-row">${others.map(schoolServiceCard).join("")}</div></section>`
@@ -269,15 +305,15 @@ function browseView(kind) {
       ? `<section class="section section-browse-main"><div class="listing-grid listing-grid-recommended">${results.map(listingCard).join("")}</div></section>`
       : `<div class="listing-grid">${product ? productGrid : results.map(listingCard).join("")}</div>`
     : `<div class="empty-state"><div class="empty-shape">⌁</div><h3>No matches yet.</h3><p class="muted">Try another category or search for something nearby.</p><div class="button-row"><button class="ghost-button" data-action="clear-filters">Clear filters</button><button class="primary-button" data-view="sell">${product ? "List an item" : "List what you do"}</button></div></div>`;
-  const categoryBar = `<div class="category-row"><div class="filter-bar"><button type="button" class="filter-button category-chip ${state.category === "All" ? "active" : ""}" data-action="choose-category" data-category="All"><span class="category-chip-icon cobalt" aria-hidden="true">${icon("grid", 22)}</span>All</button>${categoryChips(kind)}</div><button type="button" class="ghost-button" data-action="open-filters">${icon("plus")} Filters${state.trust === "any" ? "" : " · 1"}</button></div>`;
+  const categoryBar = `<div class="category-row"><div class="filter-bar"><button type="button" class="filter-button category-chip ${state.category === "All" ? "active" : ""}" data-action="choose-category" data-category="All"><span class="category-chip-icon cobalt" aria-hidden="true">${icon("grid", 22)}</span>All</button>${categoryChips(kind)}</div><button type="button" class="ghost-button" data-action="open-filters">${icon("plus")} Filters${state.category === "All" ? "" : " · 1"}</button></div>`;
   const body = `${product ? "" : schoolProvidedSection()}
     ${matchingStores.length ? `<div class="search-stores">${storeScrollSection("Stores", matchingStores, { action: "search-stores", query, label: "See all matching stores" })}</div>` : ""}
     ${resultsHeader}
     ${resultsGrid}`;
-  return `<div class="browse-header"><div><div class="eyebrow">${product ? "Shop" : service ? "Book" : "Search"}</div><h1>${title}</h1></div></div>
+  return `<div class="browse-header"><div><div class="eyebrow">${product ? "Products" : service ? "Services" : "Search"}</div><h1>${title}</h1></div></div>
     <div class="browse-filters">
       <form class="global-search browse-page-search">${icon("search")}<input id="browse-search-input" data-live="query" type="search" value="${escapeHtml(state.query)}" placeholder="What do you need?" aria-label="Search the marketplace" autocomplete="off" /><kbd>⌘ K</kbd></form>
-      ${categoryBar}${service ? `${choreBoardSection(state.query)}${body}` : product ? body : ""}
+      ${categoryBar}${service || product ? body : ""}
     </div>
     ${service || product ? "" : body}`;
 }
@@ -309,8 +345,7 @@ function openFiltersModal() {
     ? ["All", ...data.categories.filter((category) => shopCategoryNames().includes(category.name)).map((category) => category.name)]
     : ["All", ...data.categories.map((category) => category.name)];
   const categoryOptions = categoryNames.map((name) => option(name, name, name === state.category)).join("");
-  const trustOptions = Object.entries(TRUST_OPTIONS).map(([id, label]) => option(id, label, id === state.trust)).join("");
-  renderModal(`<div class="eyebrow">Browse controls</div><h2>Filter what you need.</h2><form data-form="filters"><div class="field"><label for="modal-category">Category</label><select id="modal-category" name="category">${categoryOptions}</select></div><div class="field"><label for="modal-trust">Trust signal</label><select id="modal-trust" name="trust">${trustOptions}</select></div><div class="modal-actions"><button class="ghost-button" type="button" data-action="close-modal">Cancel</button><button class="primary-button" type="submit">Apply filters</button></div></form>`);
+  renderModal(`<div class="eyebrow">Browse controls</div><h2>Filter what you need.</h2><form data-form="filters"><div class="field"><label for="modal-category">Category</label><select id="modal-category" name="category">${categoryOptions}</select></div><div class="modal-actions"><button class="ghost-button" type="button" data-action="close-modal">Cancel</button><button class="primary-button" type="submit">Apply filters</button></div></form>`);
 }
 
 /* ---------- Listing detail, checkout and orders ---------- */
@@ -359,7 +394,7 @@ function listingDetailView(listing) {
       : `<div class="seller-card"><div class="seller-card-main">${personMark("div", "seller-avatar", listing.initials, listing.sellerId)}<div><div class="seller-name">${escapeHtml(listing.seller)}</div><div class="seller-sub">${escapeHtml(listing.campus)}</div>${trustBadges(listing)}</div></div><button class="text-button" data-action="open-seller" data-id="${listing.sellerId}">View profile ${icon("arrow")}</button></div>`;
   const soldOut = !service && listing.quantityAvailable < 1;
   const unavailable = soldOut || (service && !state.booking?.time);
-  const backLabel = state.detailReturn === "chore-board" || onBoard ? "Chore Board" : returnStore ? escapeHtml(returnStore.name) : ticket ? "Tickets" : service ? "Book" : "Shop";
+  const backLabel = state.detailReturn === "chore-board" || onBoard ? "Chore Board" : returnStore ? escapeHtml(returnStore.name) : ticket ? "Tickets" : service ? "Services" : "Products";
   const kindLabel = service ? "Service" : ticket ? escapeHtml(ticketHost(listing)) : escapeHtml(merchandiseTypeLabel(listing) || "Product");
   const buyLabel = soldOut ? "Sold out" : service ? "Book this time" : ticket ? "Buy ticket" : "Buy now";
   const detailBlock = service
@@ -370,7 +405,7 @@ function listingDetailView(listing) {
   const moreFromBoard = onBoard ? allListings().filter((entry) => isChoreListing(entry) && entry.id !== listing.id).slice(0, 8) : [];
   const moreFromStore = store ? storeListings(store).filter((entry) => entry.id !== listing.id).slice(0, 8) : [];
   return `<div class="page-top-row"><button class="back-button" data-action="back-from-detail">${icon("chevron-left")} Back to ${backLabel}</button><div class="button-row"><button class="ghost-button" data-action="share" data-path="listing/${listing.id}">${icon("share")} Share</button></div></div>
-    <div class="detail-layout"><div class="detail-gallery">${listingVisual(listing, true)}<div class="small muted" style="margin-top: 10px">Demo imagery — the real product would use seller-approved portfolio or product photos.</div></div>
+    <div class="detail-layout"><div class="detail-gallery">${listingVisual(listing, true)}</div>
       <div class="detail-copy"><div class="eyebrow">${ticket ? kindLabel : `${escapeHtml(listing.category)} · ${kindLabel}`}</div><h1>${escapeHtml(listing.title)}</h1>${ticket ? `<p class="ticket-detail-when">${escapeHtml(ticketSchedule(listing))}</p>` : ""}<p class="lede">${escapeHtml(listing.description)}</p>
         <div class="detail-actions"><button class="primary-button" data-action="start-checkout" data-id="${listing.id}" ${unavailable ? "disabled" : ""}>${buyLabel} ${unavailable ? "" : icon("arrow")}</button>${onBoard ? "" : `<button class="icon-button" data-action="message-seller" data-seller="${listing.sellerId}" data-listing="${listing.id}" aria-label="Message seller">${icon("chat")}</button>`}</div>
         ${sellerCard}
@@ -480,7 +515,7 @@ function openSellerReviewsModal(seller) {
 
 function storeKindChips(store) {
   const kinds = storeKinds(store);
-  return `${kinds.has("service") ? `<span class="store-kind-chip">${icon("calendar", 13)} Book</span>` : ""}${kinds.has("product") ? `<span class="store-kind-chip">${icon("bag", 13)} Shop</span>` : ""}${kinds.has("ticket") ? `<span class="store-kind-chip">${icon("ticket", 13)} Tickets</span>` : ""}`;
+  return `${kinds.has("service") ? `<span class="store-kind-chip">${icon("calendar", 13)} Services</span>` : ""}${kinds.has("product") ? `<span class="store-kind-chip">${icon("bag", 13)} Products</span>` : ""}${kinds.has("ticket") ? `<span class="store-kind-chip">${icon("ticket", 13)} Tickets</span>` : ""}`;
 }
 
 function storePreviewEmojis(store, count = 3) {
@@ -520,7 +555,7 @@ function storeShopTab(store, listings) {
       ${store.collections.length ? `<div class="store-collections" aria-label="Store collections">${collectionChips}</div>` : ""}
       <div class="store-toolbar-row">
         <form class="global-search store-search">${icon("search")}<input id="store-search-input" data-live="storeQuery" type="search" value="${escapeHtml(state.storeQuery)}" placeholder="Search ${escapeHtml(store.name)}" aria-label="Search this store" autocomplete="off" /></form>
-        ${kinds.size > 1 ? `<div class="segmented"><button class="segment ${state.storeKind === "all" ? "active" : ""}" data-action="set-store-kind" data-kind="all">All</button>${kinds.has("service") ? `<button class="segment ${state.storeKind === "service" ? "active" : ""}" data-action="set-store-kind" data-kind="service">Book</button>` : ""}${kinds.has("product") ? `<button class="segment ${state.storeKind === "product" ? "active" : ""}" data-action="set-store-kind" data-kind="product">Shop</button>` : ""}${kinds.has("ticket") ? `<button class="segment ${state.storeKind === "ticket" ? "active" : ""}" data-action="set-store-kind" data-kind="ticket">Tickets</button>` : ""}</div>` : ""}
+        ${kinds.size > 1 ? `<div class="segmented"><button class="segment ${state.storeKind === "all" ? "active" : ""}" data-action="set-store-kind" data-kind="all">All</button>${kinds.has("service") ? `<button class="segment ${state.storeKind === "service" ? "active" : ""}" data-action="set-store-kind" data-kind="service">Services</button>` : ""}${kinds.has("product") ? `<button class="segment ${state.storeKind === "product" ? "active" : ""}" data-action="set-store-kind" data-kind="product">Products</button>` : ""}${kinds.has("ticket") ? `<button class="segment ${state.storeKind === "ticket" ? "active" : ""}" data-action="set-store-kind" data-kind="ticket">Tickets</button>` : ""}</div>` : ""}
       </div>
     </div>
     <div class="section-header" style="margin-top: 12px"><span class="result-count">${plural(filtered.length, "listing")}${activeCollection ? ` in ${escapeHtml(activeCollection.name)}` : ""}</span>${hasFilters ? `<button class="text-button" data-action="clear-store-filters">Clear filters</button>` : ""}</div>
@@ -599,8 +634,8 @@ function storesView() {
   const storeCategoryNames = new Set(data.stores.flatMap(storeCategories));
   const filters = [
     { id: "All", label: "All stores", icon: "grid", dot: "cobalt" },
-    { id: "service", label: "Book", icon: "calendar", dot: "sky" },
-    { id: "product", label: "Shop", icon: "bag", dot: "butter" },
+    { id: "service", label: "Services", icon: "calendar", dot: "sky" },
+    { id: "product", label: "Products", icon: "bag", dot: "butter" },
     ...data.categories.filter((category) => storeCategoryNames.has(category.name)).map((category) => ({ id: category.name, label: category.name, icon: category.icon, dot: category.dot }))
   ];
   const activeFilter = state.storesFilter;
@@ -615,7 +650,6 @@ function storesView() {
       <form class="global-search browse-page-search">${icon("search")}<input id="stores-search-input" data-live="storesQuery" type="search" value="${escapeHtml(state.storesQuery)}" placeholder="Search stores, sellers or what they sell" aria-label="Search stores" autocomplete="off" /></form>
       <div class="filter-bar">${filters.map((filter) => `<button type="button" class="category-chip ${activeFilter === filter.id ? "active" : ""}" data-action="set-stores-filter" data-filter="${escapeHtml(filter.id)}"><span class="category-chip-icon ${filter.dot}" aria-hidden="true">${icon(filter.icon, 22)}</span>${escapeHtml(filter.label)}</button>`).join("")}</div>
     </div>
-    ${choreBoardSection(state.storesQuery)}
     <div class="section-header" style="margin-top: 12px"><span class="result-count">${plural(filtered.length, "store")} · SDSU</span></div>
     ${filtered.length ? `<div class="store-grid">${filtered.map(storeCard).join("")}</div>` : `<div class="empty-state"><div class="empty-shape">⌁</div><h3>No stores match yet.</h3><p class="muted">Try another filter or search for something else.</p><button class="ghost-button" data-action="clear-stores-filters">Clear filters</button></div>`}`;
 }
@@ -623,13 +657,12 @@ function storesView() {
 /* ---------- Job Board and Housing ---------- */
 
 function contentBoardCard(item, action) {
-  const figure = `<span class="board-card-emoji" aria-hidden="true">${item.emoji}</span>`;
-  const face = `${framedMedia("span", `board-card-visual ${item.accent}`, item.title, figure)}
+  const figure = `<span class="board-card-emoji" aria-hidden="true">${emojiHtml(item.emoji)}</span>`;
+  const face = `${framedMedia("span", `board-card-visual ${accentClass(item.accent)}`, item.title, figure)}
       <span class="board-card-body">
         <span class="board-card-kicker">${escapeHtml(item.kicker)}</span>
         <span class="board-card-title">${escapeHtml(item.title)}</span>
         <span class="board-card-meta">${escapeHtml(item.meta)}</span>
-        ${item.summary ? `<span class="board-card-summary">${escapeHtml(item.summary)}</span>` : ""}
         <span class="board-card-price">${escapeHtml(item.price)}</span>
       </span>`;
   return `<article class="board-card"><button type="button" class="board-card-button" data-action="${action}" data-id="${item.id}">${face}</button></article>`;
@@ -674,17 +707,83 @@ function jobPostForm() {
   </form>`;
 }
 
+function jobScheduleLabel(job) {
+  const schedule = (job.facts || []).find(([label]) => label === "Schedule");
+  const pretty = String(schedule ? schedule[1] : "")
+    .replace(/seasonal part time/i, "Seasonal part-time")
+    .replace(/full time/i, "Full-time")
+    .replace(/part time/i, "Part-time");
+  return [job.kicker, pretty].filter(Boolean).join(" · ");
+}
+
+function jobPayParts(price) {
+  const match = String(price).match(/^(.*?)(\/hr|\/yr)$/i);
+  if (!match) return { amount: price, unit: "" };
+  return { amount: match[1], unit: match[2].toLowerCase() === "/hr" ? "/ hr" : "/ yr" };
+}
+
+function campusJobCard(job) {
+  const { amount, unit } = jobPayParts(job.price);
+  const employer = job.logo
+    ? `<img class="job-row-logo" src="${escapeHtml(job.logo)}" alt="${escapeHtml(job.meta)}" />`
+    : escapeHtml(job.meta);
+  const pay = job.price
+    ? `<span class="job-row-pay">${escapeHtml(amount)}${unit ? `<span class="job-row-unit"> ${escapeHtml(unit)}</span>` : ""}</span>`
+    : "";
+  return `<article class="job-row"><button type="button" class="job-row-button" data-action="open-campus-job" data-id="${job.id}">
+      <span class="job-row-top"><span class="job-row-employer">${employer}</span><span class="job-row-aside">${escapeHtml(jobScheduleLabel(job))}</span></span>
+      <span class="job-row-title">${escapeHtml(job.title)}</span>
+      <span class="job-row-foot">${pay}<span class="job-row-view">View job</span></span>
+    </button></article>`;
+}
+
+function campusJobSection(jobs = data.campusJobs, title = "SDSU jobs") {
+  if (!jobs.length) return "";
+  return `<section class="section section-home-shelf"><div class="section-header section-header-shelf"><h2>${escapeHtml(title)}</h2></div><div class="job-list">${jobs.map(campusJobCard).join("")}</div></section>`;
+}
+
+function campusJobDetail(job) {
+  const facts = (job.facts || []).map(([label, value]) => `<div class="info-row info-row-line"><span class="trust-icon">${icon("check")}</span><strong>${escapeHtml(label)} · ${escapeHtml(value)}</strong></div>`).join("");
+  const others = data.campusJobs.filter((entry) => entry.id !== job.id).slice(0, 8);
+  const more = others.length
+    ? `<section class="section section-home-shelf"><div class="section-header section-header-shelf"><h2>More SDSU jobs</h2><button class="text-button" data-action="close-board-item">Back to Job Board ${icon("arrow")}</button></div><div class="job-list">${others.map(campusJobCard).join("")}</div></section>`
+    : "";
+  return `<div class="page-top-row"><button class="back-button" data-action="close-board-item">${icon("chevron-left")} Back to Job Board</button><div class="button-row"><button class="ghost-button" data-action="share" data-path="campus-job/${job.id}">${icon("share")} Share</button></div></div>
+    <div class="detail-layout detail-layout-text">
+      <div class="detail-copy"><div class="eyebrow">${escapeHtml(job.kicker)} · Campus job</div><h1>${escapeHtml(job.title)}</h1>${job.price ? `<span class="price">${escapeHtml(job.price)}</span>` : ""}
+        <div class="detail-actions"><a class="primary-button" href="${escapeHtml(job.website)}" target="_blank" rel="noopener noreferrer">${escapeHtml(job.websiteLabel || "Apply on employer site")} ${icon("arrow")}</a></div>
+        <div class="detail-block board-role"><div class="board-description"><h3>Description</h3><p>${escapeHtml(job.summary)}</p></div><div class="board-facts"><h3>The role</h3>${facts}<div class="trust-note">You apply with ${escapeHtml(job.meta)}. This is not a student post, so there is no Campus Connect inbox for it.</div></div></div>
+      </div>
+    </div>
+    ${more}`;
+}
+
 function jobBoardView() {
   const selected = data.jobs.find((job) => job.id === state.selectedJobId);
   if (selected) return boardInquiryDetail("job", selected);
-  const jobs = data.jobs.filter((job) => matchesSearch(state.jobQuery, job.title, job.kicker, job.meta, job.summary, job.poster, job.price));
-  const grid = jobs.length
+  const campusJob = data.campusJobs.find((job) => job.id === state.selectedCampusJobId);
+  if (campusJob) return campusJobDetail(campusJob);
+
+  const q = state.jobQuery;
+  const campusJobs = data.campusJobs.filter((job) => matchesSearch(q, job.title, job.kicker, job.meta, job.summary, job.price));
+  const jobs = data.jobs.filter((job) => matchesSearch(q, job.title, job.kicker, job.meta, job.summary, job.poster, job.price));
+  const anyJobs = data.campusJobs.length || data.jobs.length;
+  const anyMatch = campusJobs.length || jobs.length;
+  const studentGrid = jobs.length
     ? `<div class="board-grid">${jobs.map((job) => contentBoardCard(job, "open-job")).join("")}</div>`
-    : `<div class="empty-state"><div class="empty-shape">⌕</div><h3>No jobs match that.</h3><p class="muted">Try a role, a workplace, or part of the pay.</p></div>`;
+    : data.jobs.length
+      ? `<div class="empty-state"><div class="empty-shape">⌕</div><h3>No student posts match that.</h3><p class="muted">Try a role, a workplace, or part of the pay.</p></div>`
+      : `<div class="empty-state"><div class="empty-shape">⌁</div><h3>No student jobs posted yet.</h3><p class="muted">Know of one? Post it and other students can message you.</p></div>`;
+  const emptySearch = anyJobs && !anyMatch
+    ? `<div class="empty-state"><div class="empty-shape">⌕</div><h3>No jobs match that.</h3><p class="muted">Try a role, a workplace, or part of the pay.</p></div>`
+    : "";
+
   return `<div class="browse-header"><div><div class="eyebrow">Campus work</div><h1>Job Board</h1></div><button class="primary-button" data-action="toggle-job-form">${state.jobFormOpen ? "Close" : `Post a job ${icon("plus")}`}</button></div>
     <form class="global-search browse-page-search">${icon("search")}<input id="job-search-input" data-live="jobQuery" type="search" value="${escapeHtml(state.jobQuery)}" placeholder="Search jobs" aria-label="Search jobs" autocomplete="off" /></form>
     ${state.jobFormOpen ? jobPostForm() : ""}
-    ${grid}`;
+    ${emptySearch}
+    ${emptySearch ? "" : campusJobSection(campusJobs, "SDSU jobs")}
+    ${emptySearch ? "" : `<section class="section section-home-shelf"><div class="section-header section-header-shelf"><h2>Posted by students</h2></div>${studentGrid}</section>`}`;
 }
 
 function housingPostForm() {
@@ -719,7 +818,7 @@ function realEstateAgentCard(agent) {
 
 function apartmentSection(buildings = data.apartments, title = "Nearby apartment buildings") {
   if (!buildings.length) return "";
-  return `<section class="section section-home-shelf"><div class="section-header section-header-shelf"><h2>${title}</h2></div><div class="board-grid">${buildings.map((building) => contentBoardCard(building, "open-apartment")).join("")}</div></section>`;
+  return `<section class="section section-home-shelf"><div class="section-header section-header-shelf"><h2>${title}</h2></div><div class="home-scroll-row listing-scroll-row">${buildings.map((building) => contentBoardCard(building, "open-apartment")).join("")}</div></section>`;
 }
 
 function apartmentDetail(building) {

@@ -75,7 +75,21 @@ const CARD_PHOTO_FILES = [
   "Unscripted.jpg",
   "Vintage campus hoodie.jpg",
   "Vintage desk lamp.jpg",
-  "YouTube thumbnail design.jpg"
+  "YouTube thumbnail design.jpg",
+  "6nineteen.jpg",
+  "a.s. food pantry.png",
+  "basic needs center.png",
+  "career services.png",
+  "counseling & psychological services.png",
+  "free professional headshots.png",
+  "iconic on alvarado.jpg",
+  "math & science learning center.png",
+  "paseo place.jpg",
+  "stateside.jpg",
+  "student health services.png",
+  "supplemental instruction.png",
+  "the rive.jpg",
+  "writing center.png"
 ];
 
 function cardPhotoKey(title) {

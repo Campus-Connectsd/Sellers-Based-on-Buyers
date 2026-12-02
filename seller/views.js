@@ -90,9 +90,8 @@ function sellerPreviewBanner() {
   return `<div class="seller-preview-banner"><span>${icon("eye")} You're previewing what buyers see. Buyer actions are disabled here.</span><button type="button" class="text-button" data-action="seller-exit-preview">${icon("chevron-left")} Back to Seller Hub</button></div>`;
 }
 
-function premiumBanner(title, body, cta) {
-  if (data.sellerSettings.premium) return `<section class="sell-hero seller-premium"><div class="eyebrow">Premium</div><h2>Premium is on.</h2><p>${body}</p><button class="primary-button" data-action="seller-premium">Manage Premium ${icon("arrow")}</button></section>`;
-  return `<section class="sell-hero seller-premium"><div class="eyebrow">Premium</div><h2>${title}</h2><p>${body}</p><button class="primary-button" data-action="seller-premium">${cta} ${icon("arrow")}</button></section>`;
+function premiumBanner() {
+  return "";
 }
 
 function openPremiumModal() {
@@ -115,9 +114,9 @@ function attentionItems() {
   return items;
 }
 
-function snapshotCard({ label, value, hint, delta }) {
+function snapshotCard({ label, value, hint, delta, tone = "" }) {
   const change = delta ? `<span class="snapshot-delta ${delta.direction}">${delta.direction === "up" ? "↑" : "↓"} ${delta.value}%</span>` : "";
-  return `<div class="snapshot-card"><span class="snapshot-label">${label}</span><div class="snapshot-value">${value}</div><span class="snapshot-hint">${change}${hint}</span></div>`;
+  return `<div class="snapshot-card${tone ? ` ${tone}` : ""}"><span class="snapshot-label">${label}</span><div class="snapshot-value">${value}</div><span class="snapshot-hint">${change}${hint}</span></div>`;
 }
 
 function dashboardAttention() {
@@ -155,10 +154,10 @@ function sellerDashboardView() {
   const kinds = [...new Set(active.map((listing) => listing.kind === "service" ? "Book" : listing.kind === "ticket" ? "Tickets" : "Shop"))];
   return `${sellerHeader({ title: `${greeting}, ${escapeHtml(firstName(seller.name))}.`, sub: "Your storefront is live. Here is what needs your attention today.", actions: `<button class="primary-button" data-view="seller-scan">${icon("ticket")} Scan at the door</button>` })}
     <div class="snapshot-grid">
-      ${snapshotCard({ label: "This month", value: `$${formatNumber(month.earnings)}`, delta: { direction: change >= 0 ? "up" : "down", value: Math.abs(change) }, hint: "from last month" })}
-      ${snapshotCard({ label: "Active listings", value: String(active.length), hint: `${plural(kinds.length, "type", "types")}: ${escapeHtml(kinds.join(" + "))}` })}
-      ${snapshotCard({ label: "Completed", value: String(seller.completed), hint: "All-time transactions" })}
-      ${snapshotCard({ label: "Response time", value: RESPONSE_GOALS[seller.response] || escapeHtml(seller.response), hint: `Usually replies in ${escapeHtml(seller.response)}` })}
+      ${snapshotCard({ tone: "coral", label: "This month", value: `$${formatNumber(month.earnings)}`, delta: { direction: change >= 0 ? "up" : "down", value: Math.abs(change) }, hint: "from last month" })}
+      ${snapshotCard({ tone: "lilac", label: "Active listings", value: String(active.length), hint: `${plural(kinds.length, "type", "types")}: ${escapeHtml(kinds.join(" + "))}` })}
+      ${snapshotCard({ tone: "butter", label: "Completed", value: String(seller.completed), hint: "All-time transactions" })}
+      ${snapshotCard({ tone: "mint", label: "Response time", value: RESPONSE_GOALS[seller.response] || escapeHtml(seller.response), hint: `Usually replies in ${escapeHtml(seller.response)}` })}
     </div>
     <div class="seller-dash-grid">
       <section class="seller-card"><div class="seller-card-header seller-card-header-stack"><div><div class="eyebrow">Needs attention</div><h2>Keep momentum.</h2></div><button class="text-button" data-view="seller-orders">View orders ${icon("arrow")}</button></div>${dashboardAttention()}</section>
@@ -280,18 +279,14 @@ function sellerListingsView() {
   const empty = all.length
     ? `<div class="empty-state"><div class="empty-shape">⌁</div><h3>Nothing matches.</h3><p class="muted">Try another status, or clear the type and search filters.</p><button class="ghost-button" data-action="seller-clear-listing-filters">Clear filters</button></div>`
     : `<div class="empty-state"><div class="empty-shape">＋</div><h3>No listings yet.</h3><p class="muted">Add a service or product. You can publish it now or keep it as a draft.</p><button class="primary-button" data-view="seller-new">${icon("plus")} New listing</button></div>`;
-  const toolbar = `<div class="listings-panel-bar">
-      <div class="listings-toolbar">
-        <form class="global-search listings-search">${icon("search")}<input id="seller-listings-search-input" data-live="listingsQuery" type="search" value="${escapeHtml(state.listingsQuery)}" placeholder="Search by name or category" aria-label="Search your listings" autocomplete="off" /></form>
-        <div class="listings-filter listings-filter-type"><span>Type</span><div class="segmented" role="group" aria-label="Listing type"><button type="button" class="segment ${ui.listingsKind === "all" ? "active" : ""}" data-action="seller-set-listings-kind" data-kind="all">All</button><button type="button" class="segment ${ui.listingsKind === "service" ? "active" : ""}" data-action="seller-set-listings-kind" data-kind="service">Services</button><button type="button" class="segment ${ui.listingsKind === "product" ? "active" : ""}" data-action="seller-set-listings-kind" data-kind="product">Products</button></div></div>
-      </div>
-      <div class="section-header seller-result-row"><span class="result-count">${narrowed || ui.listingsTab !== "all" ? `${filtered.length} of ${all.length}` : plural(filtered.length, "listing")}</span>${narrowed || ui.listingsTab !== "all" ? `<button class="text-button" data-action="seller-clear-listing-filters">Show everything</button>` : ""}</div>
-    </div>`;
   return `${sellerHeader({ eyebrow: "Seller Hub", title: "Listings", sub: "What you offer, and whether buyers can see it.", actions: `<button class="primary-button" data-view="seller-new">${icon("plus")} New listing</button>` })}
-    <div class="orders-split listings-split">
-      <nav class="orders-menu" aria-label="Listing status">${tabBar(tabs, ui.listingsTab, "seller-set-listings-tab", true, "tab-bar-side")}</nav>
-      <div class="listings-split-main">${toolbar}<div class="listings-panel-body">${list || empty}</div></div>
-    </div>`;
+    ${tabBar(tabs, ui.listingsTab, "seller-set-listings-tab", true)}
+    <div class="listings-toolbar">
+      <form class="global-search listings-search">${icon("search")}<input id="seller-listings-search-input" data-live="listingsQuery" type="search" value="${escapeHtml(state.listingsQuery)}" placeholder="Search by name or category" aria-label="Search your listings" autocomplete="off" /></form>
+      <div class="listings-filter listings-filter-type"><span>Type</span><div class="segmented" role="group" aria-label="Listing type"><button type="button" class="segment ${ui.listingsKind === "all" ? "active" : ""}" data-action="seller-set-listings-kind" data-kind="all">All</button><button type="button" class="segment ${ui.listingsKind === "service" ? "active" : ""}" data-action="seller-set-listings-kind" data-kind="service">Services</button><button type="button" class="segment ${ui.listingsKind === "product" ? "active" : ""}" data-action="seller-set-listings-kind" data-kind="product">Products</button></div></div>
+    </div>
+    <div class="section-header seller-result-row"><span class="result-count">${narrowed || ui.listingsTab !== "all" ? `${filtered.length} of ${all.length}` : plural(filtered.length, "listing")}</span>${narrowed || ui.listingsTab !== "all" ? `<button class="text-button" data-action="seller-clear-listing-filters">Show everything</button>` : ""}</div>
+    ${list || empty}`;
 }
 
 function openDeleteListingModal(listing) {
@@ -451,20 +446,13 @@ function ordersWeekView() {
 function sellerOrdersView() {
   const ui = state.seller;
   const tabs = ORDER_TABS.map((tab) => ({ ...tab, count: tab.id === "all" ? data.sellerOrders.length : ordersByStatus(tab.id).length }));
-  const inTab = ui.ordersTab === "all" ? data.sellerOrders : ordersByStatus(ui.ordersTab);
-  const orders = inTab.filter(orderMatchesQuery);
-  const searching = (state.ordersQuery || "").trim();
+  const orders = ui.ordersTab === "all" ? data.sellerOrders : ordersByStatus(ui.ordersTab);
   const emptyCopy = { all: "No orders yet.", requested: "No new requests right now.", confirmed: "Nothing upcoming yet.", ready: "No pickups waiting.", completed: "Completed orders will collect here.", cancelled: "No cancellations. Nice." };
   const layoutToggle = `<div class="segmented"><button class="segment ${ui.ordersLayout === "list" ? "active" : ""}" data-action="seller-set-orders-layout" data-layout="list">List</button><button class="segment ${ui.ordersLayout === "week" ? "active" : ""}" data-action="seller-set-orders-layout" data-layout="week">Week</button></div>`;
-  const list = orders.length
-    ? `<div class="seller-table orders-table"><div class="seller-table-head"><span>Item</span><span>Buyer</span><span>When</span><span>Amount</span><span>Status</span><span></span></div>${orders.map(orderRow).join("")}</div>`
-    : searching
-    ? `<div class="empty-state"><div class="empty-shape">⌕</div><h3>Nothing matches.</h3><p class="muted">Try another buyer or item.</p><button class="ghost-button" data-action="seller-clear-order-search">Clear search</button></div>`
-    : `<div class="empty-state"><div class="empty-shape">✓</div><h3>${emptyCopy[ui.ordersTab]}</h3><p class="muted">New activity shows up here and in your notifications.</p></div>`;
   const body = ui.ordersLayout === "week"
-    ? `<div class="orders-week">${ordersSearchBar()}${ordersWeekView()}</div>`
-    : `<div class="orders-split"><nav class="orders-menu" aria-label="Order status">${tabBar(tabs, ui.ordersTab, "seller-set-orders-tab", true, "tab-bar-side")}</nav><div class="orders-split-main">${ordersSearchBar()}${list}</div></div>`;
-  return `${sellerHeader({ eyebrow: "Seller Hub", title: "Orders", sub: "Accept requests, prep pickups and keep every booking on schedule.", actions: layoutToggle })}${urgentOrdersStrip()}${body}`;
+    ? ordersWeekView()
+    : `${tabBar(tabs, ui.ordersTab, "seller-set-orders-tab", true)}${orders.length ? `<div class="seller-table orders-table"><div class="seller-table-head"><span>Item</span><span>Buyer</span><span>When</span><span>Amount</span><span>Status</span><span></span></div>${orders.map(orderRow).join("")}</div>` : `<div class="empty-state"><div class="empty-shape">✓</div><h3>${emptyCopy[ui.ordersTab]}</h3><p class="muted">New activity shows up here and in your notifications.</p></div>`}`;
+  return `${sellerHeader({ eyebrow: "Seller Hub", title: "Orders", sub: "Accept requests, prep pickups and keep every booking on schedule.", actions: layoutToggle })}${body}`;
 }
 
 function orderTimeline(order) {

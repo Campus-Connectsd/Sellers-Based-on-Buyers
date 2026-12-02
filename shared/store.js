@@ -19,6 +19,7 @@ const data = {
   listings: [],
   sellers: [],
   stores: [],
+  campusJobs: [],
   jobs: [],
   housing: [],
   chores: [],
@@ -51,6 +52,7 @@ const LOADERS = {
   listings: api.getListings,
   sellers: api.getSellers,
   stores: api.getStores,
+  campusJobs: api.getCampusJobs,
   jobs: api.getJobs,
   housing: api.getHousing,
   chores: api.getChores,
@@ -72,7 +74,7 @@ const LOADERS = {
 
 /** What each page fetches when it opens. */
 const SHARED_DATA = ["session", "categories", "listings", "sellers", "stores", "conversations", "notifications"];
-const BUYER_DATA = [...SHARED_DATA, "schoolServices", "agents", "apartments", "jobs", "housing", "chores", "ticketPosts", "account", "paymentMethods", "orders"];
+const BUYER_DATA = [...SHARED_DATA, "schoolServices", "agents", "apartments", "campusJobs", "jobs", "housing", "chores", "ticketPosts", "account", "paymentMethods", "orders"];
 const SELLER_DATA = [...SHARED_DATA, "sellerOrders", "listingStats", "analytics", "reviews", "sellerSettings", "schedule", "calendar", "payouts"];
 
 /** Fetches the named parts of `data` again: `await load("listings", "stores")`. */
@@ -90,6 +92,7 @@ const NAVIGATION_DEFAULTS = {
   storesQuery: "",
   jobQuery: "",
   ticketQuery: "",
+  selectedCampusJobId: null,
   selectedJobId: null,
   selectedHousingId: null,
   selectedAgentId: null,
